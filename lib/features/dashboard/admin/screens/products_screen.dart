@@ -199,23 +199,29 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         style: AppTextStyles.manropeBody(
                             size: 14, color: AppColors.textMuted)),
                   )
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 2.8,
-                    ),
-                    itemCount: _filtered.length,
-                    itemBuilder: (_, i) {
-                      final p = _filtered[i];
-                      return ProductCard(
-                        product: p,
-                        onEdit: () => _openForm(product: p),
-                        onTogglePause: () => _togglePause(p),
-                        onDelete: () => _delete(p),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final w = constraints.maxWidth;
+                      final cols = w >= 900 ? 3 : w >= 580 ? 2 : 1;
+                      return GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        gridDelegate:
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 130,
+                        ),
+                        itemCount: _filtered.length,
+                        itemBuilder: (_, i) {
+                          final p = _filtered[i];
+                          return ProductCard(
+                            product: p,
+                            onEdit: () => _openForm(product: p),
+                            onTogglePause: () => _togglePause(p),
+                            onDelete: () => _delete(p),
+                          );
+                        },
                       );
                     },
                   ),

@@ -208,24 +208,30 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         style: AppTextStyles.manropeBody(
                             size: 14, color: AppColors.textMuted)),
                   )
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 2.8,
-                    ),
-                    itemCount: filtered.length,
-                    itemBuilder: (_, i) {
-                      final item = filtered[i];
-                      return InventoryCard(
-                        item: item,
-                        onEdit: () => _openForm(item: item),
-                        onDelete: () => _delete(item),
-                        onIncrement: () => _increment(item),
-                        onDecrement: () => _decrement(item),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final w = constraints.maxWidth;
+                      final cols = w >= 900 ? 3 : w >= 580 ? 2 : 1;
+                      return GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        gridDelegate:
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 185,
+                        ),
+                        itemCount: filtered.length,
+                        itemBuilder: (_, i) {
+                          final item = filtered[i];
+                          return InventoryCard(
+                            item: item,
+                            onEdit: () => _openForm(item: item),
+                            onDelete: () => _delete(item),
+                            onIncrement: () => _increment(item),
+                            onDecrement: () => _decrement(item),
+                          );
+                        },
                       );
                     },
                   ),
