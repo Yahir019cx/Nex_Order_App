@@ -1,5 +1,5 @@
 name: nex_order_app
-description: "A new Flutter project."
+description: "NexOrder Pro — gestión operativa de restaurantes por SENVIA."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -35,7 +35,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   google_fonts: ^6.2.1
-  lucide_icons: ^0.257.0
+  http: 1.6.0
+  flutter_secure_storage: 11.2.0
+  lucide_icons_flutter: 4.0.5
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +60,19 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Variable.ttf
+  assets:
+    - assets/brand/isotipo.png
+    - assets/brand/wordmark.png
+    - assets/brand/logo_horizontal.png
+    - assets/login/ilustracion_pos.webp
+    - assets/login/ico_servicio.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

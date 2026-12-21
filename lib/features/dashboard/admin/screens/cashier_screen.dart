@@ -1,7 +1,8 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'package:flutter/material.dart';
 import 'package:nex_order_app/core/models/cashier_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
-import 'package:nex_order_app/core/theme/app_text_styles.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/cashier/cashier_account_row.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/cashier/cashier_date_utils.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/cashier/cashier_filter_bar.dart';
@@ -22,22 +23,29 @@ class _CashierScreenState extends State<CashierScreen> {
 
   DateTime get _activeDate => _customDate ?? DateTime.now();
 
-  List<ClosedAccount> get _filtered => _accounts
-      .where((a) =>
-          sameDay(a.closedAt, _activeDate) &&
-          (_search.isEmpty ||
-              a.tableName.toLowerCase().contains(_search.toLowerCase())))
-      .toList()
-    ..sort((a, b) => b.closedAt.compareTo(a.closedAt));
+  List<ClosedAccount> get _filtered =>
+      _accounts
+          .where(
+            (a) =>
+                sameDay(a.closedAt, _activeDate) &&
+                (_search.isEmpty ||
+                    a.tableName.toLowerCase().contains(_search.toLowerCase())),
+          )
+          .toList()
+        ..sort((a, b) => b.closedAt.compareTo(a.closedAt));
 
   @override
   Widget build(BuildContext context) {
     final filtered = _filtered;
 
     return Container(
-      color: AppColors.background,
+      color: context.colors.background,
       child: Column(
         children: [
+          const SectionHeading(
+            'Caja',
+            subtitle: 'Consulta las cuentas cerradas y sus formas de pago.',
+          ),
           // ── Summary card ─────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
@@ -69,12 +77,10 @@ class _CashierScreenState extends State<CashierScreen> {
           // ── Account list ─────────────────────────────────────────────
           Expanded(
             child: filtered.isEmpty
-                ? Center(
-                    child: Text(
-                      'No hay cuentas cerradas para esta fecha',
-                      style: AppTextStyles.manropeBody(
-                          size: 14, color: AppColors.textMuted),
-                    ),
+                ? const PosEmptyState(
+                    icon: LucideIcons.receipt,
+                    title: 'No hay cuentas cerradas para esta fecha',
+                    message: 'Prueba otra fecha o cambia el texto de búsqueda.',
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),

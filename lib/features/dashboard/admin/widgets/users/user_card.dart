@@ -1,7 +1,8 @@
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/user_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 class UserCard extends StatelessWidget {
@@ -20,82 +21,52 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: user.isActive ? 1.0 : 0.6,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.formPanel,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            // ── Avatar ──────────────────────────────────────────────────
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.inputFill,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(LucideIcons.user,
-                  size: 18, color: AppColors.textMuted),
-            ),
-            const SizedBox(width: 12),
-
-            // ── Info ─────────────────────────────────────────────────────
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    user.name,
-                    style: AppTextStyles.manropeLabel(
-                        size: 14, weight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    final c = context.colors;
+    return PosSurface(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 19,
+            backgroundColor: c.inputFill,
+            child: Icon(LucideIcons.userRound, size: 18, color: c.textMuted),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  user.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
                   ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Text(
-                        user.role.label,
-                        style: AppTextStyles.manropeBody(
-                            size: 12, color: AppColors.textMuted),
-                      ),
-                      const SizedBox(width: 8),
-                      _StatusBadge(isActive: user.isActive),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  user.role.label,
+                  style: TextStyle(fontSize: 11, color: c.textMuted),
+                ),
+              ],
             ),
-
-            // ── Acciones ─────────────────────────────────────────────────
-            _ActionIcon(
-              icon: LucideIcons.pencil,
-              color: AppColors.textMuted,
-              onTap: onEdit,
-            ),
-            const SizedBox(width: 10),
-            _ActionIcon(
-              icon: user.isActive
-                  ? LucideIcons.pauseCircle
-                  : LucideIcons.playCircle,
-              color: AppColors.textMuted,
-              onTap: () => _confirmPause(context),
-            ),
-            const SizedBox(width: 10),
-            _ActionIcon(
-              icon: LucideIcons.trash2,
-              color: const Color(0xFFEF4444),
-              onTap: () => _confirmDelete(context),
-            ),
-          ],
-        ),
+          ),
+          StatusChip(
+            user.isActive ? 'Activo' : 'Pausado',
+            color: user.isActive ? c.success : c.textMuted,
+          ),
+          const SizedBox(width: 8),
+          PosActions(
+            onEdit: onEdit,
+            onDelete: () => _confirmDelete(context),
+            onToggle: () => _confirmPause(context),
+            isActive: user.isActive,
+          ),
+        ],
       ),
     );
   }
@@ -103,8 +74,8 @@ class UserCard extends StatelessWidget {
   void _confirmPause(BuildContext context) {
     final action = user.isActive ? 'pausar' : 'reactivar';
     final color = user.isActive
-        ? const Color(0xFFB8860B)
-        : const Color(0xFF22C55E);
+        ? context.colors.warning
+        : context.colors.success;
     _showConfirm(
       context: context,
       icon: user.isActive ? LucideIcons.pauseCircle : LucideIcons.playCircle,
@@ -122,43 +93,18 @@ class UserCard extends StatelessWidget {
     _showConfirm(
       context: context,
       icon: LucideIcons.trash2,
-      iconColor: const Color(0xFFEF4444),
+      iconColor: context.colors.danger,
       title: 'Eliminar usuario',
       message:
           '¿Estás seguro de eliminar a "${user.name}"? Esta acción no se puede deshacer.',
       confirmLabel: 'Eliminar',
-      confirmColor: const Color(0xFFEF4444),
+      confirmColor: context.colors.danger,
       onConfirm: onDelete,
     );
   }
 }
 
 // ── Status badge ──────────────────────────────────────────────────────────────
-
-class _StatusBadge extends StatelessWidget {
-  final bool isActive;
-  const _StatusBadge({required this.isActive});
-
-  @override
-  Widget build(BuildContext context) {
-    final color =
-        isActive ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        isActive ? 'Activo' : 'Inactivo',
-        style: AppTextStyles.manropeLabel(
-            size: 11, weight: FontWeight.w600, color: color),
-      ),
-    );
-  }
-}
-
-// ── Confirm dialog ────────────────────────────────────────────────────────────
 
 void _showConfirm({
   required BuildContext context,
@@ -172,14 +118,14 @@ void _showConfirm({
 }) {
   showDialog<void>(
     context: context,
-    barrierColor: Colors.black54,
+    barrierColor: context.colors.scrim,
     builder: (_) => Dialog(
-      backgroundColor: const Color(0xFF1E1C1A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      backgroundColor: context.colors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: AppMetrics.cardRadius),
       child: SizedBox(
         width: 520,
         child: Padding(
-          padding: const EdgeInsets.all(44),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -193,15 +139,23 @@ void _showConfirm({
                 child: Icon(icon, size: 28, color: iconColor),
               ),
               const SizedBox(height: 20),
-              Text(title,
-                  style: AppTextStyles.outfitHeading(
-                      size: 20, weight: FontWeight.w600),
-                  textAlign: TextAlign.center),
+              Text(
+                title,
+                style: AppTextStyles.outfitHeading(
+                  size: 20,
+                  weight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 12),
-              Text(message,
-                  style: AppTextStyles.manropeBody(
-                      size: 14, color: AppColors.textMuted),
-                  textAlign: TextAlign.center),
+              Text(
+                message,
+                style: AppTextStyles.manropeBody(
+                  size: 14,
+                  color: context.colors.textMuted,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 28),
               Row(
                 children: [
@@ -209,14 +163,19 @@ void _showConfirm({
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: TextButton.styleFrom(
-                        backgroundColor: AppColors.inputFill,
+                        backgroundColor: context.colors.inputFill,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 18),
                       ),
-                      child: Text('Cancelar',
-                          style: AppTextStyles.manropeButton(
-                              size: 16, color: AppColors.textMuted)),
+                      child: Text(
+                        'Cancelar',
+                        style: AppTextStyles.manropeButton(
+                          size: 16,
+                          color: context.colors.textMuted,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -228,14 +187,17 @@ void _showConfirm({
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: confirmColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: context.colors.onAccent,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 18),
                       ),
-                      child: Text(confirmLabel,
-                          style: AppTextStyles.manropeButton(size: 16)),
+                      child: Text(
+                        confirmLabel,
+                        style: AppTextStyles.manropeButton(size: 16),
+                      ),
                     ),
                   ),
                 ],
@@ -246,18 +208,4 @@ void _showConfirm({
       ),
     ),
   );
-}
-
-class _ActionIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _ActionIcon(
-      {required this.icon, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Icon(icon, size: 18, color: color),
-      );
 }

@@ -1,111 +1,68 @@
 import 'package:flutter/material.dart';
-import 'core/theme/app_colors.dart';
-import 'features/Auth/login_screen.dart';
-import 'features/dashboard/app_shell.dart';
+import 'core/theme/design_system.dart';
+import 'core/theme/theme_scope.dart';
+import 'core/auth/auth_api.dart';
+import 'core/auth/auth_controller.dart';
+import 'core/auth/auth_scope.dart';
+import 'core/auth/session_vault.dart';
+import 'features/Auth/auth_gate.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const NexOrderApp());
 }
 
-class NexOrderApp extends StatelessWidget {
-  const NexOrderApp({super.key});
+class NexOrderApp extends StatefulWidget {
+  final AuthController? auth;
+  const NexOrderApp({super.key, this.auth});
+  @override
+  State<NexOrderApp> createState() => _NexOrderAppState();
+}
+
+class _NexOrderAppState extends State<NexOrderApp> {
+  late final AuthController _auth;
+  ThemeMode _themeMode = ThemeMode.system;
+  void _toggleTheme() {
+    final dark =
+        _themeMode == ThemeMode.dark ||
+        (_themeMode == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark);
+    setState(() => _themeMode = dark ? ThemeMode.light : ThemeMode.dark);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final api = widget.auth == null ? AuthApi() : null;
+    _auth =
+        widget.auth ??
+        AuthController(api: api!, vault: SecureSessionVault(api.baseUrl));
+    _auth.initialize();
+  }
+
+  @override
+  void dispose() {
+    if (widget.auth == null) _auth.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'NexOrder Pro',
-      debugShowCheckedModeBanner: false,
-      theme: _buildTheme(),
-      home: const LoginScreen(),
-      routes: {
-        '/dashboard': (_) => const AppShell(),
-      },
-    );
-  }
-
-  ThemeData _buildTheme() {
-    const accent     = AppColors.accent;
-    const inputFill  = AppColors.inputFill;
-    const textMuted  = AppColors.textMuted;
-
-    // Overlay suave basado en el accent para ripples
-    final accentOverlay  = WidgetStateProperty.resolveWith<Color?>((states) {
-      if (states.contains(WidgetState.pressed))  return accent.withValues(alpha: 0.14);
-      if (states.contains(WidgetState.hovered))  return accent.withValues(alpha: 0.06);
-      if (states.contains(WidgetState.focused))  return accent.withValues(alpha: 0.10);
-      return Colors.transparent;
-    });
-
-    final neutralOverlay = WidgetStateProperty.resolveWith<Color?>((states) {
-      if (states.contains(WidgetState.pressed))  return textMuted.withValues(alpha: 0.12);
-      if (states.contains(WidgetState.hovered))  return textMuted.withValues(alpha: 0.05);
-      if (states.contains(WidgetState.focused))  return textMuted.withValues(alpha: 0.08);
-      return Colors.transparent;
-    });
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: const ColorScheme.dark(
-        primary:   accent,
-        secondary: accent,
-        surface:   AppColors.surface,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-      ),
-      splashFactory: InkRipple.splashFactory,
-      splashColor:   accent.withValues(alpha: 0.12),
-      highlightColor: Colors.transparent,
-      focusColor:     accent.withValues(alpha: 0.08),
-      hoverColor:     accent.withValues(alpha: 0.05),
-
-      // ── ElevatedButton ────────────────────────────────────────────────────
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return inputFill;
-            }
-            return accent;
-          }),
-          foregroundColor: WidgetStatePropertyAll(Colors.white),
-          overlayColor: accentOverlay,
-          elevation: const WidgetStatePropertyAll(0),
-          splashFactory: InkRipple.splashFactory,
+    return ThemeScope(
+      mode: _themeMode,
+      onToggle: _toggleTheme,
+      child: AuthScope(
+        controller: _auth,
+        child: MaterialApp(
+          title: 'NexOrder Pro',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.light),
+          darkTheme: AppTheme.build(Brightness.dark),
+          themeMode: _themeMode,
+          home: const AuthGate(),
+          routes: {'/dashboard': (_) => const AuthGate()},
         ),
-      ),
-
-      // ── TextButton ────────────────────────────────────────────────────────
-      textButtonTheme: TextButtonThemeData(
-        style: ButtonStyle(
-          foregroundColor: WidgetStatePropertyAll(textMuted),
-          overlayColor: neutralOverlay,
-          splashFactory: InkRipple.splashFactory,
-        ),
-      ),
-
-      // ── OutlinedButton ────────────────────────────────────────────────────
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: ButtonStyle(
-          foregroundColor: WidgetStatePropertyAll(accent),
-          overlayColor: accentOverlay,
-          side: WidgetStatePropertyAll(
-              BorderSide(color: accent.withValues(alpha: 0.5))),
-          splashFactory: InkRipple.splashFactory,
-        ),
-      ),
-
-      // ── DropdownMenu ─────────────────────────────────────────────────────
-      dropdownMenuTheme: const DropdownMenuThemeData(
-        menuStyle: MenuStyle(
-          backgroundColor: WidgetStatePropertyAll(Color(0xFF1E1C1A)),
-        ),
-      ),
-
-      // ── TextField cursor ─────────────────────────────────────────────────
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: accent,
-        selectionColor: accent.withValues(alpha: 0.3),
-        selectionHandleColor: accent,
       ),
     );
   }

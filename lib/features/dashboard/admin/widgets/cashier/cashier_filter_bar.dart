@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 import 'cashier_date_utils.dart';
 
@@ -28,36 +28,42 @@ class CashierFilterBar extends StatelessWidget {
           child: TextField(
             onChanged: onSearchChanged,
             style: AppTextStyles.manropeBody(
-                size: 13, color: AppColors.textPrimary),
-            cursorColor: AppColors.accent,
+              size: 13,
+              color: context.colors.textPrimary,
+            ),
+            cursorColor: context.colors.accent,
             decoration: InputDecoration(
               hintText: 'Buscar por mesa...',
               hintStyle: AppTextStyles.manropeHint(size: 13),
-              prefixIcon: const Icon(LucideIcons.search,
-                  size: 15, color: AppColors.textMuted),
+              prefixIcon: Icon(
+                LucideIcons.search,
+                size: 15,
+                color: context.colors.textMuted,
+              ),
               filled: true,
-              fillColor: AppColors.inputFill,
+              fillColor: context.colors.inputFill,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border)),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: context.colors.border),
+              ),
               enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border)),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: context.colors.border),
+              ),
               focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(
-                      color: AppColors.accent, width: 1.5)),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(
+                  color: context.colors.accent,
+                  width: 1.5,
+                ),
+              ),
             ),
           ),
         ),
         const SizedBox(width: 12),
-        _FilterChip(
-          label: 'Hoy',
-          active: isToday,
-          onTap: onTodayPressed,
-        ),
+        _FilterChip(label: 'Hoy', active: isToday, onTap: onTodayPressed),
         const SizedBox(width: 8),
         _DatePickerButton(
           selectedDate: customDate,
@@ -75,8 +81,11 @@ class _FilterChip extends StatelessWidget {
   final String label;
   final bool active;
   final VoidCallback onTap;
-  const _FilterChip(
-      {required this.label, required this.active, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -86,17 +95,19 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
         decoration: BoxDecoration(
-          color: active ? AppColors.accent : AppColors.inputFill,
+          color: active ? context.colors.selected : context.colors.inputFill,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: active ? AppColors.accent : AppColors.border),
+            color: active ? context.colors.accent : context.colors.border,
+          ),
         ),
         child: Text(
           label,
           style: AppTextStyles.manropeLabel(
-              size: 13,
-              weight: FontWeight.w600,
-              color: active ? Colors.white : AppColors.textMuted),
+            size: 13,
+            weight: FontWeight.w600,
+            color: active ? context.colors.accent : context.colors.textMuted,
+          ),
         ),
       ),
     );
@@ -147,38 +158,40 @@ class _DatePickerButtonState extends State<_DatePickerButton> {
     final base = widget.selectedDate ?? DateTime.now();
     _monthNotifier.value = DateTime(base.year, base.month);
 
-    _entry = OverlayEntry(builder: (_) {
-      return GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: _hide,
-        child: Stack(
-          children: [
-            Positioned.fill(child: const AbsorbPointer()),
-            CompositedTransformFollower(
-              link: _link,
-              targetAnchor: Alignment.bottomRight,
-              followerAnchor: Alignment.topRight,
-              offset: const Offset(0, 8),
-              child: Material(
-                color: Colors.transparent,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {},
-                  child: _CalendarCard(
-                    monthNotifier: _monthNotifier,
-                    selectedDate: widget.selectedDate,
-                    onSelect: (d) {
-                      widget.onPick(d);
-                      _hide();
-                    },
+    _entry = OverlayEntry(
+      builder: (_) {
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: _hide,
+          child: Stack(
+            children: [
+              const Positioned.fill(child: AbsorbPointer()),
+              CompositedTransformFollower(
+                link: _link,
+                targetAnchor: Alignment.bottomRight,
+                followerAnchor: Alignment.topRight,
+                offset: const Offset(0, 8),
+                child: Material(
+                  color: Colors.transparent,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {},
+                    child: _CalendarCard(
+                      monthNotifier: _monthNotifier,
+                      selectedDate: widget.selectedDate,
+                      onSelect: (d) {
+                        widget.onPick(d);
+                        _hide();
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      );
-    });
+            ],
+          ),
+        );
+      },
+    );
     Overlay.of(context).insert(_entry!);
     setState(() {});
   }
@@ -201,31 +214,38 @@ class _DatePickerButtonState extends State<_DatePickerButton> {
         onTap: _toggle,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color:
-                widget.isActive ? AppColors.accent : AppColors.inputFill,
+            color: widget.isActive
+                ? context.colors.accent
+                : context.colors.inputFill,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color:
-                    widget.isActive ? AppColors.accent : AppColors.border),
+              color: widget.isActive
+                  ? context.colors.accent
+                  : context.colors.border,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.calendar,
-                  size: 15,
-                  color: widget.isActive
-                      ? Colors.white
-                      : AppColors.textMuted),
+              Icon(
+                LucideIcons.calendar,
+                size: 15,
+                color: widget.isActive
+                    ? context.colors.accent
+                    : context.colors.textMuted,
+              ),
               if (label != null) ...[
                 const SizedBox(width: 8),
-                Text(label,
-                    style: AppTextStyles.manropeLabel(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: Colors.white)),
+                Text(
+                  label,
+                  style: AppTextStyles.manropeLabel(
+                    size: 13,
+                    weight: FontWeight.w600,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
               ],
             ],
           ),
@@ -253,23 +273,24 @@ class _CalendarCard extends StatelessWidget {
     return ValueListenableBuilder<DateTime>(
       valueListenable: monthNotifier,
       builder: (context, month, child) {
-        final firstDay  = DateTime(month.year, month.month, 1);
-        final offset     = firstDay.weekday % 7;
+        final firstDay = DateTime(month.year, month.month, 1);
+        final offset = firstDay.weekday % 7;
         final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-        final today      = DateTime.now();
+        final today = DateTime.now();
 
         return Container(
           width: 320,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1C1A),
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-                color: AppColors.border.withValues(alpha: 0.8)),
+              color: context.colors.border.withValues(alpha: 0.8),
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
-                blurRadius: 32,
+                color: context.colors.shadow,
+                blurRadius: 12,
                 offset: const Offset(0, 12),
               ),
             ],
@@ -282,21 +303,27 @@ class _CalendarCard extends StatelessWidget {
                 children: [
                   _NavBtn(
                     icon: LucideIcons.chevronLeft,
-                    onTap: () => monthNotifier.value =
-                        DateTime(month.year, month.month - 1),
+                    onTap: () => monthNotifier.value = DateTime(
+                      month.year,
+                      month.month - 1,
+                    ),
                   ),
                   Expanded(
                     child: Text(
                       fmtMonthYear(month),
                       textAlign: TextAlign.center,
                       style: AppTextStyles.manropeLabel(
-                          size: 14, weight: FontWeight.w600),
+                        size: 14,
+                        weight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   _NavBtn(
                     icon: LucideIcons.chevronRight,
-                    onTap: () => monthNotifier.value =
-                        DateTime(month.year, month.month + 1),
+                    onTap: () => monthNotifier.value = DateTime(
+                      month.year,
+                      month.month + 1,
+                    ),
                   ),
                 ],
               ),
@@ -305,13 +332,18 @@ class _CalendarCard extends StatelessWidget {
               // Day headers
               Row(
                 children: ['D', 'L', 'M', 'M', 'J', 'V', 'S']
-                    .map((d) => Expanded(
-                          child: Text(d,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.manropeBody(
-                                  size: 12,
-                                  color: AppColors.textMuted)),
-                        ))
+                    .map(
+                      (d) => Expanded(
+                        child: Text(
+                          d,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.manropeBody(
+                            size: 12,
+                            color: context.colors.textMuted,
+                          ),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 8),
@@ -320,8 +352,7 @@ class _CalendarCard extends StatelessWidget {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 7,
                   childAspectRatio: 1,
                   mainAxisSpacing: 2,
@@ -330,10 +361,9 @@ class _CalendarCard extends StatelessWidget {
                 itemCount: offset + daysInMonth,
                 itemBuilder: (_, i) {
                   if (i < offset) return const SizedBox();
-                  final day = DateTime(
-                      month.year, month.month, i - offset + 1);
-                  final isSel = selectedDate != null &&
-                      sameDay(day, selectedDate!);
+                  final day = DateTime(month.year, month.month, i - offset + 1);
+                  final isSel =
+                      selectedDate != null && sameDay(day, selectedDate!);
                   final isToday = sameDay(day, today);
 
                   return GestureDetector(
@@ -341,10 +371,10 @@ class _CalendarCard extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isSel
-                            ? AppColors.accent
+                            ? context.colors.accent
                             : isToday
-                                ? AppColors.accent.withValues(alpha: 0.2)
-                                : Colors.transparent,
+                            ? context.colors.accent.withValues(alpha: 0.2)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
@@ -353,10 +383,10 @@ class _CalendarCard extends StatelessWidget {
                         style: AppTextStyles.manropeBody(
                           size: 13,
                           color: isSel
-                              ? Colors.white
+                              ? context.colors.onAccent
                               : isToday
-                                  ? AppColors.accent
-                                  : AppColors.textPrimary,
+                              ? context.colors.accent
+                              : context.colors.textPrimary,
                         ),
                       ),
                     ),
@@ -378,10 +408,10 @@ class _NavBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 18, color: AppColors.textMuted),
-        ),
-      );
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.all(4),
+      child: Icon(icon, size: 18, color: context.colors.textMuted),
+    ),
+  );
 }

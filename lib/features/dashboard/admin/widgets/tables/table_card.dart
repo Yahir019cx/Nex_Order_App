@@ -1,42 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/table_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
-import 'package:nex_order_app/core/theme/app_text_styles.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
+import 'package:nex_order_app/core/widgets/pos_components.dart';
+
+Color tableStateColor(BuildContext context, TableStatus status) =>
+    switch (status) {
+      TableStatus.available => context.colors.success,
+      TableStatus.occupied => context.colors.info,
+      TableStatus.billRequested => context.colors.warning,
+    };
 
 class TableCard extends StatelessWidget {
-  final TableModel table;
-  final VoidCallback? onTap;
-  final bool isSelected;
-
   const TableCard({
     super.key,
     required this.table,
     this.onTap,
     this.isSelected = false,
   });
-
+  final TableModel table;
+  final VoidCallback? onTap;
+  final bool isSelected;
   @override
   Widget build(BuildContext context) {
-    final statusColor = table.status.color;
-
+    final c = context.colors;
+    final status = tableStateColor(context, table.status);
     return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: isSelected ? c.selected : c.surface,
+      borderRadius: AppMetrics.cardRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppMetrics.cardRadius,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.formPanel,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.accent
-                  : const Color(0xFF3A3835),
-              width: isSelected ? 1.5 : 1,
-            ),
+            borderRadius: AppMetrics.cardRadius,
+            border: Border.all(color: isSelected ? c.accent : c.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,64 +45,38 @@ class TableCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       table.name,
-                      style: AppTextStyles.manropeLabel(
-                        size: 16,
-                        weight: FontWeight.w600,
+                      style: TextStyle(
+                        fontFamily: 'Outfit',
+                        fontSize: 19,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
-                  // Badge de estado
+                  Icon(LucideIcons.chevronRight, size: 16, color: c.textHint),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
+                      color: status.withValues(alpha: .09),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: statusColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          table.status.label,
-                          style: AppTextStyles.manropeBody(
-                            size: 11,
-                            color: statusColor,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: Icon(LucideIcons.armchair, size: 20, color: status),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    '${table.capacity} personas',
+                    style: TextStyle(fontSize: 12, color: c.textMuted),
                   ),
                 ],
               ),
               const Spacer(),
-              Row(
-                children: [
-                  Icon(
-                    LucideIcons.users,
-                    size: 14,
-                    color: AppColors.textMuted,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${table.capacity} personas',
-                    style: AppTextStyles.manropeBody(
-                      size: 13,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
+              StatusChip(table.status.label, color: status),
             ],
           ),
         ),

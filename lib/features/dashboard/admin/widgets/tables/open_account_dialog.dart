@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 Future<int?> showOpenAccountDialog(BuildContext context, String tableName) {
@@ -53,8 +53,8 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
         // ── Blur backdrop ────────────────────────────────────────────────────
         Positioned.fill(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Container(color: Colors.black.withValues(alpha: 0.55)),
+            filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+            child: Container(color: context.colors.scrim),
           ),
         ),
 
@@ -65,20 +65,20 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
             child: Container(
               width: 560,
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1C1A),
-                borderRadius: BorderRadius.circular(18),
+                color: context.colors.surface,
+                borderRadius: AppMetrics.cardRadius,
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+                  color: context.colors.border.withValues(alpha: 0.6),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 40,
-                    offset: const Offset(0, 16),
+                    color: context.colors.shadow,
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              padding: const EdgeInsets.all(44),
+              padding: const EdgeInsets.all(28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +103,7 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
                               'Ingresa el número de personas para abrir la cuenta',
                               style: AppTextStyles.manropeBody(
                                 size: 13,
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                               ),
                             ),
                           ],
@@ -120,7 +120,7 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
                     'Número de Personas',
                     style: AppTextStyles.manropeLabel(
                       size: 13,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -133,30 +133,30 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
                     onSubmitted: (_) => _confirm(),
                     style: AppTextStyles.manropeBody(
                       size: 14,
-                      color: AppColors.textPrimary,
+                      color: context.colors.textPrimary,
                     ),
-                    cursorColor: AppColors.accent,
+                    cursorColor: context.colors.accent,
                     decoration: InputDecoration(
                       hintText: 'Ingresa número de personas',
                       hintStyle: AppTextStyles.manropeHint(size: 14),
                       filled: true,
-                      fillColor: AppColors.inputFill,
+                      fillColor: context.colors.inputFill,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 13,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: context.colors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: context.colors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.accent,
+                        borderSide: BorderSide(
+                          color: context.colors.accent,
                           width: 1.5,
                         ),
                       ),
@@ -168,9 +168,7 @@ class _OpenAccountDialogState extends State<OpenAccountDialog> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      _CancelButton(
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
+                      _CancelButton(onTap: () => Navigator.of(context).pop()),
                       const SizedBox(width: 12),
                       _ConfirmButton(onTap: _confirm),
                     ],
@@ -199,11 +197,11 @@ class _CloseButton extends StatelessWidget {
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: context.colors.inputFill,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
-        child: const Icon(LucideIcons.x, size: 14, color: AppColors.textMuted),
+        child: Icon(LucideIcons.x, size: 14, color: context.colors.textMuted),
       ),
     );
   }
@@ -218,14 +216,17 @@ class _CancelButton extends StatelessWidget {
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        backgroundColor: AppColors.inputFill,
-        foregroundColor: AppColors.textMuted,
+        backgroundColor: context.colors.inputFill,
+        foregroundColor: context.colors.textMuted,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
       ),
       child: Text(
         'Cancelar',
-        style: AppTextStyles.manropeButton(size: 15, color: AppColors.textMuted),
+        style: AppTextStyles.manropeButton(
+          size: 15,
+          color: context.colors.textMuted,
+        ),
       ),
     );
   }
@@ -240,16 +241,13 @@ class _ConfirmButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.accent,
-        foregroundColor: Colors.white,
+        backgroundColor: context.colors.accent,
+        foregroundColor: context.colors.onAccent,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
       ),
-      child: Text(
-        'Abrir Cuenta',
-        style: AppTextStyles.manropeButton(size: 15),
-      ),
+      child: Text('Abrir Cuenta', style: AppTextStyles.manropeButton(size: 15)),
     );
   }
 }

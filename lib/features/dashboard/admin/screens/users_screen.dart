@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/user_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/users/user_card.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/users/user_form_dialog.dart';
@@ -51,11 +51,11 @@ class _UsersScreenState extends State<UsersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final admins  = _byRole(UserRole.admin);
+    final admins = _byRole(UserRole.admin);
     final meseros = _byRole(UserRole.mesero);
 
     return Container(
-      color: AppColors.background,
+      color: context.colors.background,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
         child: Column(
@@ -69,30 +69,46 @@ class _UsersScreenState extends State<UsersScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Usuarios',
-                          style: AppTextStyles.outfitHeading(
-                              size: 22, weight: FontWeight.w700)),
+                      Text(
+                        'Usuarios',
+                        style: AppTextStyles.outfitHeading(
+                          size: 26,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('Administra el personal del restaurante',
-                          style: AppTextStyles.manropeBody(
-                              size: 13, color: AppColors.textMuted)),
+                      Text(
+                        'Administra el personal del restaurante',
+                        style: AppTextStyles.manropeBody(
+                          size: 13,
+                          color: context.colors.textMuted,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 ElevatedButton.icon(
                   onPressed: _openForm,
-                  icon: const Icon(LucideIcons.plus,
-                      size: 16, color: Colors.white),
-                  label: Text('Agregar usuario',
-                      style: AppTextStyles.manropeButton(size: 14)),
+                  icon: Icon(
+                    LucideIcons.plus,
+                    size: 16,
+                    color: context.colors.onAccent,
+                  ),
+                  label: Text(
+                    'Agregar usuario',
+                    style: AppTextStyles.manropeButton(size: 14),
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.accent,
+                    foregroundColor: context.colors.onAccent,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 16),
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
                   ),
                 ),
               ],
@@ -101,18 +117,18 @@ class _UsersScreenState extends State<UsersScreen> {
 
             // ── Administradores ──────────────────────────────────────────
             if (admins.isNotEmpty) ...[
-              _SectionHeader(
-                  label: 'Administradores', count: admins.length),
+              _SectionHeader(label: 'Administradores', count: admins.length),
               const SizedBox(height: 14),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: MediaQuery.sizeOf(context).width >= 1000
+                      ? 2
+                      : 1,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  mainAxisExtent: 80,
+                  mainAxisExtent: 92,
                 ),
                 itemCount: admins.length,
                 itemBuilder: (_, i) {
@@ -135,12 +151,15 @@ class _UsersScreenState extends State<UsersScreen> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: MediaQuery.sizeOf(context).width > 1650
+                      ? 3
+                      : MediaQuery.sizeOf(context).width >= 1000
+                      ? 2
+                      : 1,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  mainAxisExtent: 80,
+                  mainAxisExtent: 92,
                 ),
                 itemCount: meseros.length,
                 itemBuilder: (_, i) {
@@ -172,13 +191,18 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label,
-            style: AppTextStyles.manropeLabel(
-                size: 15, weight: FontWeight.w600)),
+        Text(
+          label,
+          style: AppTextStyles.manropeLabel(size: 15, weight: FontWeight.w600),
+        ),
         const SizedBox(width: 8),
-        Text('($count)',
-            style: AppTextStyles.manropeBody(
-                size: 14, color: AppColors.textMuted)),
+        Text(
+          '($count)',
+          style: AppTextStyles.manropeBody(
+            size: 14,
+            color: context.colors.textMuted,
+          ),
+        ),
       ],
     );
   }

@@ -4,11 +4,6 @@ import 'table_card.dart';
 import 'add_table_card.dart';
 
 class TablesGrid extends StatelessWidget {
-  final List<TableModel> tables;
-  final int? selectedId;
-  final void Function(TableModel)? onTableTap;
-  final VoidCallback? onAddTable;
-
   const TablesGrid({
     super.key,
     required this.tables,
@@ -16,31 +11,30 @@ class TablesGrid extends StatelessWidget {
     this.onTableTap,
     this.onAddTable,
   });
-
+  final List<TableModel> tables;
+  final int? selectedId;
+  final void Function(TableModel)? onTableTap;
+  final VoidCallback? onAddTable;
   @override
-  Widget build(BuildContext context) {
-    final itemCount = tables.length + 1;
-
-    return GridView.builder(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, size) => GridView.builder(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: ((size.maxWidth - 48) / 240).floor().clamp(1, 6),
+        mainAxisExtent: 170,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.6,
       ),
-      itemCount: itemCount,
-      itemBuilder: (_, i) {
-        if (i < tables.length) {
-          final table = tables[i];
-          return TableCard(
-            table: table,
-            isSelected: table.id == selectedId,
-            onTap: () => onTableTap?.call(table),
-          );
-        }
-        return AddTableCard(onTap: onAddTable);
+      itemCount: tables.length + 1,
+      itemBuilder: (context, i) {
+        if (i == tables.length) return AddTableCard(onTap: onAddTable);
+        final table = tables[i];
+        return TableCard(
+          table: table,
+          isSelected: table.id == selectedId,
+          onTap: () => onTableTap?.call(table),
+        );
       },
-    );
-  }
+    ),
+  );
 }

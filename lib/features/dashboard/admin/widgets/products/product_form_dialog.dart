@@ -1,10 +1,11 @@
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/product_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 Future<ProductModel?> showProductFormDialog(
@@ -45,10 +46,11 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   void initState() {
     super.initState();
     final p = widget.product;
-    _name  = TextEditingController(text: p?.name ?? '');
-    _desc  = TextEditingController(text: p?.description ?? '');
+    _name = TextEditingController(text: p?.name ?? '');
+    _desc = TextEditingController(text: p?.description ?? '');
     _price = TextEditingController(
-        text: p != null ? p.price.toStringAsFixed(0) : '');
+      text: p != null ? p.price.toStringAsFixed(0) : '',
+    );
     _section = p?.category;
   }
 
@@ -61,11 +63,12 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   void _save() {
-    final name  = _name.text.trim();
+    final name = _name.text.trim();
     final price = double.tryParse(_price.text.trim());
     if (name.isEmpty || price == null || _section == null) return;
 
-    final result = widget.product?.copyWith(
+    final result =
+        widget.product?.copyWith(
           name: name,
           description: _desc.text.trim(),
           price: price,
@@ -88,27 +91,28 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         // ── Blur backdrop ───────────────────────────────────────────────────
         Positioned.fill(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Container(color: Colors.black.withValues(alpha: 0.55)),
+            filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+            child: Container(color: context.colors.scrim),
           ),
         ),
 
         // ── Card ────────────────────────────────────────────────────────────
-        Center(
+        PosDialogViewport(
           child: Material(
             color: Colors.transparent,
             child: Container(
               width: 520,
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1C1A),
-                borderRadius: BorderRadius.circular(18),
+                color: context.colors.surface,
+                borderRadius: AppMetrics.cardRadius,
                 border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.6)),
+                  color: context.colors.border.withValues(alpha: 0.6),
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 40,
-                    offset: const Offset(0, 16),
+                    color: context.colors.shadow,
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -124,17 +128,18 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                         child: Text(
                           _isEdit ? 'Editar producto' : 'Nuevo producto',
                           style: AppTextStyles.outfitHeading(
-                              size: 20, weight: FontWeight.w600),
+                            size: 20,
+                            weight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      _CloseBtn(
-                          onTap: () => Navigator.of(context).pop()),
+                      PosDialogClose(onTap: () => Navigator.of(context).pop()),
                     ],
                   ),
                   const SizedBox(height: 24),
 
                   // Nombre
-                  _FieldLabel('Nombre del producto'),
+                  const _FieldLabel('Nombre del producto'),
                   const SizedBox(height: 8),
                   _FormField(
                     controller: _name,
@@ -146,11 +151,15 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   // Descripción
                   Row(
                     children: [
-                      _FieldLabel('Descripción'),
+                      const _FieldLabel('Descripción'),
                       const SizedBox(width: 6),
-                      Text('(opcional)',
-                          style: AppTextStyles.manropeBody(
-                              size: 12, color: AppColors.textMuted)),
+                      Text(
+                        '(opcional)',
+                        style: AppTextStyles.manropeBody(
+                          size: 12,
+                          color: context.colors.textMuted,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -162,12 +171,14 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   const SizedBox(height: 18),
 
                   // Precio
-                  _FieldLabel('Precio'),
+                  const _FieldLabel('Precio'),
                   const SizedBox(height: 8),
                   _FormField(
                     controller: _price,
                     hint: '0.00',
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                     ],
@@ -175,7 +186,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   const SizedBox(height: 18),
 
                   // Categoría
-                  _FieldLabel('Categoría'),
+                  const _FieldLabel('Categoría'),
                   const SizedBox(height: 8),
                   _SectionDropdown(
                     value: _section,
@@ -187,10 +198,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      _CancelBtn(
-                          onTap: () => Navigator.of(context).pop()),
+                      PosDialogCancel(onTap: () => Navigator.of(context).pop()),
                       const SizedBox(width: 12),
-                      _SaveBtn(onTap: _save),
+                      PosDialogSave(onTap: _save),
                     ],
                   ),
                 ],
@@ -211,10 +221,12 @@ class _FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        style: AppTextStyles.manropeLabel(
-            size: 13, color: AppColors.textMuted),
-      );
+    text,
+    style: AppTextStyles.manropeLabel(
+      size: 13,
+      color: context.colors.textMuted,
+    ),
+  );
 }
 
 class _FormField extends StatelessWidget {
@@ -242,26 +254,31 @@ class _FormField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
-      style: AppTextStyles.manropeBody(size: 14, color: AppColors.textPrimary),
-      cursorColor: AppColors.accent,
+      style: AppTextStyles.manropeBody(
+        size: 14,
+        color: context.colors.textPrimary,
+      ),
+      cursorColor: context.colors.accent,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTextStyles.manropeHint(size: 14),
         filled: true,
-        fillColor: AppColors.inputFill,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        fillColor: context.colors.inputFill,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 13,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: context.colors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: context.colors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          borderSide: BorderSide(color: context.colors.accent, width: 1.5),
         ),
       ),
     );
@@ -279,21 +296,28 @@ class _SectionDropdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: context.colors.inputFill,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
-          hint: Text('Seleccionar categoría',
-              style: AppTextStyles.manropeHint(size: 14)),
+          hint: Text(
+            'Seleccionar categoría',
+            style: AppTextStyles.manropeHint(size: 14),
+          ),
           isExpanded: true,
-          dropdownColor: const Color(0xFF1E1C1A),
-          icon: const Icon(LucideIcons.chevronDown,
-              size: 16, color: AppColors.textMuted),
+          dropdownColor: context.colors.surface,
+          icon: Icon(
+            LucideIcons.chevronDown,
+            size: 16,
+            color: context.colors.textMuted,
+          ),
           style: AppTextStyles.manropeBody(
-              size: 14, color: AppColors.textPrimary),
+            size: 14,
+            color: context.colors.textPrimary,
+          ),
           items: productSections
               .map((s) => DropdownMenuItem(value: s, child: Text(s)))
               .toList(),
@@ -302,65 +326,4 @@ class _SectionDropdown extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CloseBtn extends StatelessWidget {
-  final VoidCallback onTap;
-  const _CloseBtn({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppColors.inputFill,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: const Icon(LucideIcons.x,
-              size: 14, color: AppColors.textMuted),
-        ),
-      );
-}
-
-class _CancelBtn extends StatelessWidget {
-  final VoidCallback onTap;
-  const _CancelBtn({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          backgroundColor: AppColors.inputFill,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-        ),
-        child: Text('Cancelar',
-            style: AppTextStyles.manropeButton(
-                size: 14, color: AppColors.textMuted)),
-      );
-}
-
-class _SaveBtn extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SaveBtn({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => ElevatedButton(
-        onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-        ),
-        child: Text('Guardar',
-            style: AppTextStyles.manropeButton(size: 15)),
-      );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
+import 'package:nex_order_app/core/auth/auth_scope.dart';
 import 'admin/screens/cashier_screen.dart';
 import 'admin/screens/home_screen.dart';
 import 'admin/screens/inventory_screen.dart';
@@ -24,53 +25,56 @@ class _AppShellState extends State<AppShell> {
 
   void _handleNavigate(String id) => setState(() => _activeId = id);
 
-  void _handleLogout() => Navigator.pushReplacementNamed(context, '/');
+  void _handleLogout() => AuthScope.of(context).logout();
 
   String get _moduleName => switch (_activeId) {
-        'home'      => 'Inicio',
-        'tables'    => 'Gestión de Mesas',
-        'products'  => 'Productos',
-        'inventory' => 'Inventario',
-        'users'     => 'Usuarios',
-        'cashier'   => 'Caja',
-        'cut'       => 'Corte de Caja',
-        'settings'  => 'Configuración',
-        _           => '',
-      };
+    'home' => 'Inicio',
+    'tables' => 'Gestión de Mesas',
+    'products' => 'Productos',
+    'inventory' => 'Inventario',
+    'users' => 'Usuarios',
+    'cashier' => 'Caja',
+    'cut' => 'Corte de Caja',
+    'settings' => 'Configuración',
+    _ => '',
+  };
 
   Widget get _screen => switch (_activeId) {
-        'tables'    => const TablesScreen(),
-        'products'  => const ProductsScreen(),
-        'inventory' => const InventoryScreen(),
-        'users'     => const UsersScreen(),
-        'cashier'   => const CashierScreen(),
-        _           => const HomeScreen(),
-      };
+    'tables' => const TablesScreen(),
+    'products' => const ProductsScreen(),
+    'inventory' => const InventoryScreen(),
+    'users' => const UsersScreen(),
+    'cashier' => const CashierScreen(),
+    _ => const HomeScreen(),
+  };
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Row(
-        children: [
-          AppSidebar(
-            isExpanded: _isExpanded,
-            onToggle: _handleToggle,
-            activeId: _activeId,
-            onNavigate: _handleNavigate,
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                AppTopBar(
-                  moduleName: _moduleName,
-                  onLogout: _handleLogout,
-                ),
-                Expanded(child: _screen),
-              ],
+      backgroundColor: context.colors.background,
+      body: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            AppSidebar(
+              isExpanded: _isExpanded && constraints.maxWidth >= 1000,
+              onToggle: _handleToggle,
+              activeId: _activeId,
+              onNavigate: _handleNavigate,
             ),
-          ),
-        ],
+            Expanded(
+              child: Column(
+                children: [
+                  AppTopBar(
+                    moduleName: _moduleName,
+                    userName: AuthScope.of(context).user?.name ?? '',
+                    onLogout: _handleLogout,
+                  ),
+                  Expanded(child: _screen),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

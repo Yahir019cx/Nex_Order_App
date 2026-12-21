@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/product_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 // Callback con cantidad
@@ -26,27 +26,28 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
   String _search = '';
 
   List<ProductModel> get _filtered => initialMockProducts.where((p) {
-        final matchesCategory =
-            _activeCategory == 'Todas' || p.category == _activeCategory;
-        final matchesSearch =
-            p.name.toLowerCase().contains(_search.toLowerCase());
-        return matchesCategory && matchesSearch;
-      }).toList();
+    final matchesCategory =
+        _activeCategory == 'Todas' || p.category == _activeCategory;
+    final matchesSearch = p.name.toLowerCase().contains(_search.toLowerCase());
+    return matchesCategory && matchesSearch;
+  }).toList();
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1917),
+        color: context.colors.surface,
         border: Border(
-          left: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
-          right: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+          left: BorderSide(color: context.colors.border.withValues(alpha: 0.6)),
+          right: BorderSide(
+            color: context.colors.border.withValues(alpha: 0.6),
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 24,
-            offset: const Offset(-8, 0),
+            color: context.colors.shadow.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(-2, 0),
           ),
         ],
       ),
@@ -73,14 +74,14 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: AppColors.inputFill,
+                      color: context.colors.inputFill,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.colors.border),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       LucideIcons.x,
                       size: 15,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                 ),
@@ -95,31 +96,35 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
             child: TextField(
               onChanged: (v) => setState(() => _search = v),
               style: AppTextStyles.manropeBody(
-                  size: 14, color: AppColors.textPrimary),
-              cursorColor: AppColors.accent,
+                size: 14,
+                color: context.colors.textPrimary,
+              ),
+              cursorColor: context.colors.accent,
               decoration: InputDecoration(
                 hintText: 'Buscar producto...',
                 hintStyle: AppTextStyles.manropeHint(size: 14),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   LucideIcons.search,
                   size: 16,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
                 filled: true,
-                fillColor: AppColors.inputFill,
+                fillColor: context.colors.inputFill,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.colors.border),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.colors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide:
-                      const BorderSide(color: AppColors.accent, width: 1.5),
+                  borderSide: BorderSide(
+                    color: context.colors.accent,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -142,16 +147,18 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 7),
+                      horizontal: 16,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: active
-                          ? AppColors.textPrimary
+                          ? context.colors.textPrimary
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: active
-                            ? AppColors.textPrimary
-                            : AppColors.border,
+                            ? context.colors.textPrimary
+                            : context.colors.border,
                       ),
                     ),
                     child: Text(
@@ -159,8 +166,8 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
                       style: AppTextStyles.manropeLabel(
                         size: 13,
                         color: active
-                            ? AppColors.background
-                            : AppColors.textMuted,
+                            ? context.colors.background
+                            : context.colors.textMuted,
                       ),
                     ),
                   ),
@@ -174,11 +181,11 @@ class _ProductSelectorPanelState extends State<ProductSelectorPanel> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 260,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 1.7,
+                mainAxisExtent: 132,
               ),
               itemCount: _filtered.length,
               itemBuilder: (_, i) => _ProductCard(
@@ -211,10 +218,14 @@ class _ProductCardState extends State<_ProductCard>
     duration: const Duration(milliseconds: 100),
     reverseDuration: const Duration(milliseconds: 180),
   );
-  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 0.88)
-      .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
-  late final Animation<double> _border =
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut);
+  late final Animation<double> _scale = Tween<double>(
+    begin: 1.0,
+    end: 0.88,
+  ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+  late final Animation<double> _border = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeInOut,
+  );
 
   @override
   void dispose() {
@@ -240,10 +251,14 @@ class _ProductCardState extends State<_ProductCard>
           builder: (_, child) => Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.formPanel,
-              borderRadius: BorderRadius.circular(12),
+              color: context.colors.formPanel,
+              borderRadius: AppMetrics.cardRadius,
               border: Border.all(
-                color: Color.lerp(AppColors.border, AppColors.accent, _border.value)!,
+                color: Color.lerp(
+                  context.colors.border,
+                  context.colors.accent,
+                  _border.value,
+                )!,
                 width: 1.0 + _border.value,
               ),
             ),
@@ -254,14 +269,20 @@ class _ProductCardState extends State<_ProductCard>
             children: [
               Text(
                 widget.product.name,
-                style: AppTextStyles.manropeLabel(size: 14, weight: FontWeight.w600),
+                style: AppTextStyles.manropeLabel(
+                  size: 14,
+                  weight: FontWeight.w600,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Text(
                 '\$${widget.product.price.toStringAsFixed(0)}',
-                style: AppTextStyles.outfitHeading(size: 19, weight: FontWeight.w700),
+                style: AppTextStyles.outfitHeading(
+                  size: 19,
+                  weight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               Row(
@@ -269,14 +290,20 @@ class _ProductCardState extends State<_ProductCard>
                   // Badge categoría
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.inputFill,
+                        color: context.colors.inputFill,
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
                         widget.product.category,
-                        style: AppTextStyles.manropeBody(size: 10, color: AppColors.textMuted),
+                        style: AppTextStyles.manropeBody(
+                          size: 10,
+                          color: context.colors.textMuted,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -323,7 +350,10 @@ class _QtyControl extends StatelessWidget {
           child: Text(
             '$qty',
             textAlign: TextAlign.center,
-            style: AppTextStyles.manropeLabel(size: 15, weight: FontWeight.w700),
+            style: AppTextStyles.manropeLabel(
+              size: 15,
+              weight: FontWeight.w700,
+            ),
           ),
         ),
         _QtyBtn(icon: LucideIcons.plus, onTap: onIncrement),
@@ -346,11 +376,11 @@ class _QtyBtn extends StatelessWidget {
         width: 26,
         height: 26,
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: context.colors.inputFill,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
-        child: Icon(icon, size: 13, color: AppColors.textMuted),
+        child: Icon(icon, size: 13, color: context.colors.textMuted),
       ),
     );
   }

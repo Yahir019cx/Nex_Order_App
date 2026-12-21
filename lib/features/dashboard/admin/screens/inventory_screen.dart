@@ -1,6 +1,8 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'package:flutter/material.dart';
 import 'package:nex_order_app/core/models/inventory_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/inventory/inventory_card.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/inventory/inventory_form_dialog.dart';
@@ -20,12 +22,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
   String _search = '';
 
   List<InventoryItem> get _filtered => _items.where((i) {
-        final matchSection =
-            _activeSection == 'Todos' || i.category == _activeSection;
-        final matchSearch = _search.isEmpty ||
-            i.name.toLowerCase().contains(_search.toLowerCase());
-        return matchSection && matchSearch;
-      }).toList();
+    final matchSection =
+        _activeSection == 'Todos' || i.category == _activeSection;
+    final matchSearch =
+        _search.isEmpty || i.name.toLowerCase().contains(_search.toLowerCase());
+    return matchSection && matchSearch;
+  }).toList();
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
 
@@ -76,8 +78,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     showDialog<void>(
       context: context,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF1E1C1A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: context.colors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppMetrics.cardRadius,
+        ),
         child: SizedBox(
           width: 460,
           child: Padding(
@@ -86,36 +90,47 @@ class _InventoryScreenState extends State<InventoryScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nueva categoría',
-                    style: AppTextStyles.outfitHeading(
-                        size: 20, weight: FontWeight.w600)),
+                Text(
+                  'Nueva categoría',
+                  style: AppTextStyles.outfitHeading(
+                    size: 20,
+                    weight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 20),
                 TextField(
                   controller: ctrl,
                   autofocus: true,
                   style: AppTextStyles.manropeBody(
-                      size: 14, color: AppColors.textPrimary),
-                  cursorColor: AppColors.accent,
+                    size: 14,
+                    color: context.colors.textPrimary,
+                  ),
+                  cursorColor: context.colors.accent,
                   onSubmitted: (_) => _submitSection(ctrl),
                   decoration: InputDecoration(
                     hintText: 'Ej: Destilados',
                     hintStyle: AppTextStyles.manropeHint(size: 14),
                     filled: true,
-                    fillColor: AppColors.inputFill,
+                    fillColor: context.colors.inputFill,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide:
-                            const BorderSide(color: AppColors.border)),
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: context.colors.border),
+                    ),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide:
-                            const BorderSide(color: AppColors.border)),
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: context.colors.border),
+                    ),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                            color: AppColors.accent, width: 1.5)),
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: context.colors.accent,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -125,30 +140,38 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
-                          backgroundColor: AppColors.inputFill,
+                          backgroundColor: context.colors.inputFill,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        child: Text('Cancelar',
-                            style: AppTextStyles.manropeButton(
-                                size: 15, color: AppColors.textMuted)),
+                        child: Text(
+                          'Cancelar',
+                          style: AppTextStyles.manropeButton(
+                            size: 15,
+                            color: context.colors.textMuted,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.accent,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 16)),
+                          backgroundColor: context.colors.accent,
+                          foregroundColor: context.colors.onAccent,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
                         onPressed: () => _submitSection(ctrl),
-                        child: Text('Agregar',
-                            style: AppTextStyles.manropeButton(size: 15)),
+                        child: Text(
+                          'Agregar',
+                          style: AppTextStyles.manropeButton(size: 15),
+                        ),
                       ),
                     ),
                   ],
@@ -176,10 +199,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final filtered = _filtered;
 
     return Container(
-      color: AppColors.background,
+      color: context.colors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const SectionHeading(
+            'Inventario',
+            subtitle: 'Existencias y ajustes de artículos.',
+          ),
           // ── Top bar ──────────────────────────────────────────────────────
           ProductsTopBar(
             sections: _sections,
@@ -194,32 +221,36 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
           const SizedBox(height: 16),
           Divider(
-              color: AppColors.border.withValues(alpha: 0.5),
-              height: 1,
-              indent: 24,
-              endIndent: 24),
+            color: context.colors.border.withValues(alpha: 0.5),
+            height: 1,
+            indent: 24,
+            endIndent: 24,
+          ),
           const SizedBox(height: 20),
 
           // ── Grid ─────────────────────────────────────────────────────────
           Expanded(
             child: filtered.isEmpty
-                ? Center(
-                    child: Text('Sin artículos en esta categoría',
-                        style: AppTextStyles.manropeBody(
-                            size: 14, color: AppColors.textMuted)),
+                ? const PosEmptyState(
+                    icon: LucideIcons.warehouse,
+                    title: 'Sin artículos en esta categoría',
+                    message: 'Ajusta la búsqueda o selecciona otra categoría.',
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final w = constraints.maxWidth;
-                      final cols = w >= 900 ? 3 : w >= 580 ? 2 : 1;
+                      final cols = w >= 900
+                          ? 3
+                          : w >= 580
+                          ? 2
+                          : 1;
                       return GridView.builder(
                         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                        gridDelegate:
-                            SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: cols,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          mainAxisExtent: 185,
+                          mainAxisExtent: 188,
                         ),
                         itemCount: filtered.length,
                         itemBuilder: (_, i) {

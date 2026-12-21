@@ -1,7 +1,8 @@
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/product_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 class ProductCard extends StatelessWidget {
@@ -20,73 +21,73 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: product.isActive ? 1.0 : 0.5,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.formPanel,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Nombre + acciones ─────────────────────────────────────────
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    product.name,
-                    style: AppTextStyles.manropeLabel(
-                        size: 14, weight: FontWeight.w600),
-                  ),
+    final c = context.colors;
+    return PosSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.category,
+                      style: TextStyle(fontSize: 10, color: c.textMuted),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
-                _ActionIcon(
-                  icon: LucideIcons.pencil,
-                  color: AppColors.textMuted,
-                  onTap: onEdit,
-                ),
-                const SizedBox(width: 10),
-                _ActionIcon(
-                  icon: product.isActive
-                      ? LucideIcons.pauseCircle
-                      : LucideIcons.playCircle,
-                  color: AppColors.textMuted,
-                  onTap: () => _confirmPause(context),
-                ),
-                const SizedBox(width: 10),
-                _ActionIcon(
-                  icon: LucideIcons.trash2,
-                  color: const Color(0xFFEF4444),
-                  onTap: () => _confirmDelete(context),
-                ),
-              ],
-            ),
-
-            // ── Descripción ───────────────────────────────────────────────
-            if (product.description.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                product.description,
-                style: AppTextStyles.manropeBody(
-                    size: 12, color: AppColors.textMuted),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              ),
+              PosActions(
+                onEdit: onEdit,
+                onDelete: () => _confirmDelete(context),
+                onToggle: () => _confirmPause(context),
+                isActive: product.isActive,
               ),
             ],
-
-            const SizedBox(height: 10),
-
-            // ── Precio ────────────────────────────────────────────────────
+          ),
+          if (product.description.isNotEmpty) ...[
+            const SizedBox(height: 4),
             Text(
-              '\$${product.price.toStringAsFixed(2)}',
-              style: AppTextStyles.outfitHeading(
-                  size: 20, weight: FontWeight.w700, color: AppColors.accent),
+              product.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: c.textMuted),
             ),
           ],
-        ),
+          const Spacer(),
+          Row(
+            children: [
+              Text(
+                '\$${product.price.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontFamily: 'Outfit',
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: c.textPrimary,
+                ),
+              ),
+              const Spacer(),
+              StatusChip(
+                product.isActive ? 'Activo' : 'Pausado',
+                color: product.isActive ? c.success : c.textMuted,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -96,12 +97,12 @@ class ProductCard extends StatelessWidget {
     _showConfirm(
       context: context,
       icon: product.isActive ? LucideIcons.pauseCircle : LucideIcons.playCircle,
-      iconColor: const Color(0xFFB8860B),
+      iconColor: context.colors.warning,
       title: product.isActive ? 'Pausar producto' : 'Reactivar producto',
       message:
           '¿Deseas $action "${product.name}"? ${product.isActive ? 'No aparecerá disponible para agregar a órdenes.' : 'Volverá a estar disponible.'}',
       confirmLabel: product.isActive ? 'Pausar' : 'Reactivar',
-      confirmColor: const Color(0xFFB8860B),
+      confirmColor: context.colors.warning,
       onConfirm: onTogglePause,
     );
   }
@@ -110,12 +111,12 @@ class ProductCard extends StatelessWidget {
     _showConfirm(
       context: context,
       icon: LucideIcons.trash2,
-      iconColor: const Color(0xFFEF4444),
+      iconColor: context.colors.danger,
       title: 'Eliminar producto',
       message:
           '¿Estás seguro de eliminar "${product.name}"? Esta acción no se puede deshacer.',
       confirmLabel: 'Eliminar',
-      confirmColor: const Color(0xFFEF4444),
+      confirmColor: context.colors.danger,
       onConfirm: onDelete,
     );
   }
@@ -135,14 +136,14 @@ void _showConfirm({
 }) {
   showDialog<void>(
     context: context,
-    barrierColor: Colors.black54,
+    barrierColor: context.colors.scrim,
     builder: (_) => Dialog(
-      backgroundColor: const Color(0xFF1E1C1A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      backgroundColor: context.colors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: AppMetrics.cardRadius),
       child: SizedBox(
         width: 520,
         child: Padding(
-          padding: const EdgeInsets.all(44),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -159,14 +160,18 @@ void _showConfirm({
               Text(
                 title,
                 style: AppTextStyles.outfitHeading(
-                    size: 20, weight: FontWeight.w600),
+                  size: 20,
+                  weight: FontWeight.w600,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               Text(
                 message,
                 style: AppTextStyles.manropeBody(
-                    size: 14, color: AppColors.textMuted),
+                  size: 14,
+                  color: context.colors.textMuted,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 28),
@@ -176,14 +181,19 @@ void _showConfirm({
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: TextButton.styleFrom(
-                        backgroundColor: AppColors.inputFill,
+                        backgroundColor: context.colors.inputFill,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 18),
                       ),
-                      child: Text('Cancelar',
-                          style: AppTextStyles.manropeButton(
-                              size: 16, color: AppColors.textMuted)),
+                      child: Text(
+                        'Cancelar',
+                        style: AppTextStyles.manropeButton(
+                          size: 16,
+                          color: context.colors.textMuted,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -195,14 +205,17 @@ void _showConfirm({
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: confirmColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: context.colors.onAccent,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 18),
                       ),
-                      child: Text(confirmLabel,
-                          style: AppTextStyles.manropeButton(size: 16)),
+                      child: Text(
+                        confirmLabel,
+                        style: AppTextStyles.manropeButton(size: 16),
+                      ),
                     ),
                   ),
                 ],
@@ -213,20 +226,4 @@ void _showConfirm({
       ),
     ),
   );
-}
-
-class _ActionIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _ActionIcon(
-      {required this.icon, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Icon(icon, size: 20, color: color),
-    );
-  }
 }

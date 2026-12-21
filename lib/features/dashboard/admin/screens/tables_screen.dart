@@ -1,9 +1,10 @@
+import 'package:nex_order_app/core/widgets/pos_components.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:nex_order_app/core/models/product_model.dart';
 import 'package:nex_order_app/core/models/table_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/tables/add_table_dialog.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/tables/open_account_dialog.dart';
 import 'package:nex_order_app/features/dashboard/admin/widgets/tables/product_selector_panel.dart';
@@ -73,11 +74,13 @@ class _TablesScreenState extends State<TablesScreen> {
           unitPrice: existing.unitPrice,
         );
       } else {
-        _orderItems.add(OrderItem(
-          name: product.name,
-          quantity: qty,
-          unitPrice: product.price,
-        ));
+        _orderItems.add(
+          OrderItem(
+            name: product.name,
+            quantity: qty,
+            unitPrice: product.price,
+          ),
+        );
       }
     });
   }
@@ -87,13 +90,17 @@ class _TablesScreenState extends State<TablesScreen> {
     final panelOpen = _selected != null;
 
     return Container(
-      color: AppColors.background,
+      color: context.colors.background,
       child: Stack(
         children: [
           // ── Contenido principal ───────────────────────────────────────────
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SectionHeading(
+                'Mesas',
+                subtitle: 'Disponibilidad y cuentas del salón.',
+              ),
               TablesFilterBar(
                 active: _filter,
                 tables: mockTables,
@@ -123,10 +130,8 @@ class _TablesScreenState extends State<TablesScreen> {
                   _showProducts = false;
                 }),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.5),
-                  ),
+                  filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+                  child: Container(color: context.colors.shadow),
                 ),
               ),
             ),
@@ -136,32 +141,41 @@ class _TablesScreenState extends State<TablesScreen> {
             Positioned.fill(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  const detailWidth = 460.0;
+                  final detailWidth = constraints.maxWidth < 460
+                      ? constraints.maxWidth
+                      : 460.0;
                   final selectorWidth = constraints.maxWidth - detailWidth;
+                  if (constraints.maxWidth < 900 && _showProducts) {
+                    return ProductSelectorPanel(
+                      onClose: () => setState(() => _showProducts = false),
+                      onAddProduct: _addProduct,
+                    );
+                  }
 
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       // Panel selector de productos
-                      AnimatedSlide(
-                        offset: _showProducts
-                            ? Offset.zero
-                            : const Offset(1, 0),
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeInOut,
-                        child: AnimatedOpacity(
-                          opacity: _showProducts ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 200),
-                          child: SizedBox(
-                            width: selectorWidth,
-                            child: ProductSelectorPanel(
-                              onClose: () =>
-                                  setState(() => _showProducts = false),
-                              onAddProduct: _addProduct,
+                      if (_showProducts)
+                        AnimatedSlide(
+                          offset: _showProducts
+                              ? Offset.zero
+                              : const Offset(1, 0),
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeInOut,
+                          child: AnimatedOpacity(
+                            opacity: _showProducts ? 1.0 : 0.0,
+                            duration: const Duration(milliseconds: 200),
+                            child: SizedBox(
+                              width: selectorWidth,
+                              child: ProductSelectorPanel(
+                                onClose: () =>
+                                    setState(() => _showProducts = false),
+                                onAddProduct: _addProduct,
+                              ),
                             ),
                           ),
                         ),
-                      ),
 
                       // Panel detalle de mesa
                       TableDetailPanel(

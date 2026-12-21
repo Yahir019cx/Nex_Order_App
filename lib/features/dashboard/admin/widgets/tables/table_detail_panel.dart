@@ -1,7 +1,8 @@
+import 'table_card.dart' show tableStateColor;
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nex_order_app/core/models/table_model.dart';
-import 'package:nex_order_app/core/theme/app_colors.dart';
+import 'package:nex_order_app/core/theme/design_system.dart';
 import 'package:nex_order_app/core/theme/app_text_styles.dart';
 
 class TableDetailPanel extends StatefulWidget {
@@ -59,14 +60,14 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
     return Container(
       width: 460,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1917),
+        color: context.colors.surface,
         border: Border(
-          left: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+          left: BorderSide(color: context.colors.border.withValues(alpha: 0.6)),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 32,
+            color: context.colors.shadow,
+            blurRadius: 12,
             offset: const Offset(-12, 0),
           ),
         ],
@@ -104,7 +105,7 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
                   '${widget.table.capacity} personas',
                   style: AppTextStyles.manropeBody(
                     size: 14,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
               ],
@@ -112,7 +113,7 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
           ),
 
           const SizedBox(height: 24),
-          Divider(color: AppColors.border.withValues(alpha: 0.5), height: 1),
+          Divider(color: context.colors.border, height: 1),
           const SizedBox(height: 20),
 
           // ── Label ───────────────────────────────────────────────────────────
@@ -123,7 +124,7 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
               style: AppTextStyles.manropeLabel(
                 size: 12,
                 weight: FontWeight.w700,
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
             ),
           ),
@@ -165,7 +166,7 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
           ),
 
           // ── Totales ─────────────────────────────────────────────────────────
-          Divider(color: AppColors.border.withValues(alpha: 0.5), height: 1),
+          Divider(color: context.colors.border, height: 1),
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
             child: Column(
@@ -174,18 +175,27 @@ class _TableDetailPanelState extends State<TableDetailPanel> {
                   label: 'Subtotal',
                   amount: _subtotal,
                   labelStyle: AppTextStyles.manropeBody(
-                      size: 14, color: AppColors.textMuted),
+                    size: 14,
+                    color: context.colors.textMuted,
+                  ),
                   amountStyle: AppTextStyles.manropeBody(
-                      size: 14, color: AppColors.textPrimary),
+                    size: 14,
+                    color: context.colors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 _TotalRow(
                   label: 'Total',
                   amount: _subtotal,
                   labelStyle: AppTextStyles.manropeLabel(
-                      size: 17, weight: FontWeight.w700),
+                    size: 17,
+                    weight: FontWeight.w700,
+                  ),
                   amountStyle: AppTextStyles.outfitHeading(
-                      size: 22, weight: FontWeight.w700, color: AppColors.accent),
+                    size: 22,
+                    weight: FontWeight.w700,
+                    color: context.colors.accent,
+                  ),
                 ),
               ],
             ),
@@ -247,13 +257,11 @@ class _OrderItemRow extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: selected
-            ? AppColors.inputFill
-            : Colors.transparent,
+        color: selected ? context.colors.inputFill : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: selected
-              ? const Color(0xFFEF4444).withValues(alpha: 0.5)
+              ? context.colors.danger.withValues(alpha: 0.08)
               : Colors.transparent,
         ),
       ),
@@ -273,14 +281,14 @@ class _OrderItemRow extends StatelessWidget {
                           text: item.name,
                           style: AppTextStyles.manropeBody(
                             size: 15,
-                            color: AppColors.textPrimary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                         TextSpan(
                           text: '  x${item.quantity}',
                           style: AppTextStyles.manropeBody(
                             size: 13,
-                            color: AppColors.textMuted,
+                            color: context.colors.textMuted,
                           ),
                         ),
                       ],
@@ -290,14 +298,16 @@ class _OrderItemRow extends StatelessWidget {
                 Text(
                   '\$${item.total.toStringAsFixed(0)}',
                   style: AppTextStyles.manropeLabel(
-                      size: 15, weight: FontWeight.w500),
+                    size: 15,
+                    weight: FontWeight.w500,
+                  ),
                 ),
                 if (isAdmin) ...[
                   const SizedBox(width: 10),
                   Icon(
                     selected ? LucideIcons.chevronUp : LucideIcons.chevronDown,
                     size: 14,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ],
               ],
@@ -313,7 +323,9 @@ class _OrderItemRow extends StatelessWidget {
                   Text(
                     'Eliminar:',
                     style: AppTextStyles.manropeBody(
-                        size: 13, color: AppColors.textMuted),
+                      size: 13,
+                      color: context.colors.textMuted,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   _SmallQtyBtn(
@@ -327,7 +339,9 @@ class _OrderItemRow extends StatelessWidget {
                       '$removeQty',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.manropeLabel(
-                          size: 15, weight: FontWeight.w700),
+                        size: 15,
+                        weight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   _SmallQtyBtn(
@@ -340,25 +354,30 @@ class _OrderItemRow extends StatelessWidget {
                     onTap: onConfirmRemove,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 7),
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                        color: context.colors.danger.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.4),
+                          color: context.colors.danger.withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(LucideIcons.trash2,
-                              size: 13, color: Color(0xFFEF4444)),
+                          Icon(
+                            LucideIcons.trash2,
+                            size: 13,
+                            color: context.colors.danger,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'Confirmar',
                             style: AppTextStyles.manropeLabel(
                               size: 13,
-                              color: const Color(0xFFEF4444),
+                              color: context.colors.danger,
                             ),
                           ),
                         ],
@@ -378,8 +397,11 @@ class _SmallQtyBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool enabled;
-  const _SmallQtyBtn(
-      {required this.icon, required this.onTap, required this.enabled});
+  const _SmallQtyBtn({
+    required this.icon,
+    required this.onTap,
+    required this.enabled,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -389,14 +411,16 @@ class _SmallQtyBtn extends StatelessWidget {
         width: 26,
         height: 26,
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: context.colors.inputFill,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Icon(
           icon,
           size: 13,
-          color: enabled ? AppColors.textPrimary : AppColors.textMuted,
+          color: enabled
+              ? context.colors.textPrimary
+              : context.colors.textMuted,
         ),
       ),
     );
@@ -411,7 +435,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = status.color;
+    final color = tableStateColor(context, status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -422,13 +446,15 @@ class _StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-              width: 7,
-              height: 7,
-              decoration:
-                  BoxDecoration(color: color, shape: BoxShape.circle)),
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
           const SizedBox(width: 6),
-          Text(status.label,
-              style: AppTextStyles.manropeBody(size: 13, color: color)),
+          Text(
+            status.label,
+            style: AppTextStyles.manropeBody(size: 13, color: color),
+          ),
         ],
       ),
     );
@@ -440,11 +466,12 @@ class _TotalRow extends StatelessWidget {
   final double amount;
   final TextStyle labelStyle;
   final TextStyle amountStyle;
-  const _TotalRow(
-      {required this.label,
-      required this.amount,
-      required this.labelStyle,
-      required this.amountStyle});
+  const _TotalRow({
+    required this.label,
+    required this.amount,
+    required this.labelStyle,
+    required this.amountStyle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -471,11 +498,11 @@ class _IconBtn extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: context.colors.inputFill,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
-        child: Icon(icon, size: 15, color: AppColors.textMuted),
+        child: Icon(icon, size: 15, color: context.colors.textMuted),
       ),
     );
   }
@@ -486,23 +513,26 @@ class _PanelButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final bool filled;
-  const _PanelButton(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      required this.filled});
+  const _PanelButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.filled,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final bg = filled ? AppColors.accent : AppColors.inputFill;
-    final fg = filled ? Colors.white : AppColors.textPrimary;
+    final bg = filled ? context.colors.accent : context.colors.inputFill;
+    final fg = filled ? context.colors.onAccent : context.colors.textPrimary;
     return SizedBox(
       width: double.infinity,
       child: TextButton.icon(
         onPressed: onTap,
         icon: Icon(icon, size: 17, color: fg),
-        label: Text(label,
-            style: AppTextStyles.manropeButton(size: 15, color: fg)),
+        label: Text(
+          label,
+          style: AppTextStyles.manropeButton(size: 15, color: fg),
+        ),
         style: TextButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
@@ -511,7 +541,7 @@ class _PanelButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             side: filled
                 ? BorderSide.none
-                : BorderSide(color: AppColors.border),
+                : BorderSide(color: context.colors.border),
           ),
         ),
       ),
